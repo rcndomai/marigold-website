@@ -1,0 +1,321 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Book a Date - Marigold Subdivision Court</title>
+    <style>
+        :root {
+            --primary: #1b3a0d;
+            --accent: #2d5016;
+            --bg: #cfd6d9;
+            --card: #ffffff;
+            --muted: #3d6b1f;
+        }
+        * { box-sizing: border-box; }
+        body { 
+            margin: 0; 
+            background: var(--bg); 
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial;
+            color: var(--primary);
+        }
+        
+        .page-header { display: flex; align-items: center; justify-content: space-between; padding: 16px 40px; background: var(--accent); color: #fff; border-bottom: 2px solid rgba(0,0,0,0.06); }
+        .header-center { flex: 1; text-align: center; font-weight: 700; color: #fff; letter-spacing: 1px; font-size: 1.3rem; }
+        .header-right { display: flex; gap: 16px; align-items: center; color: #ffffff; font-weight: 600; }
+        .header-btn { background: #fff; color: var(--accent); padding: 8px 14px; border-radius: 8px; text-decoration: none; font-weight: 700; border: 2px solid rgba(255,255,255,0.85); }
+        .header-btn:hover { background: #f0f0f0; }
+
+        main { padding: 24px; max-width: 900px; margin: 28px auto; padding-bottom: 140px; }
+        .form-container { background: var(--card); padding: 46px; border-radius: 12px; box-shadow: 0 14px 34px rgba(10,20,30,0.08); transform: scale(0.95); transform-origin: top center; }
+        h1 { text-align: center; color: var(--accent); font-size: 2rem; margin: 0 0 18px; font-weight: 800; }
+        
+        .form-group { margin-bottom: 16px; }
+        label { display: block; font-weight: 700; color: var(--muted); margin-bottom: 6px; font-size: 0.95rem; }
+        input[type="text"], input[type="date"], input[type="time"], select, textarea { width: 100%; padding: 10px 12px; border: 2px solid #eee; border-radius: 6px; font-size: 0.95rem; font-family: inherit; color: var(--primary); background: #fff; }
+        input:focus, select:focus, textarea:focus { outline: none; border-color: var(--accent); }
+        textarea { resize: vertical; min-height: 80px; }
+        
+        .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+        .checkbox-group { display: flex; gap: 12px; align-items: center; padding: 4px 0; }
+        .checkbox-group input { width: auto; scale: 1.2; margin: 0; }
+        .checkbox-group label { margin: 0; font-weight: 600; color: var(--primary); cursor: pointer; }
+        
+        .error { color: #c33; margin-bottom: 16px; padding: 12px; background: #fee; border-radius: 6px; border-left: 4px solid #c33; font-weight: 600; }
+        .success { color: #390; margin-bottom: 16px; padding: 12px; background: #efe; border-radius: 6px; border-left: 4px solid #390; font-weight: 600; }
+        
+        .price-summary { background: linear-gradient(135deg, #f0f8e8 0%, #e8f5e0 100%); padding: 24px; border-radius: 12px; border: 2px solid var(--accent); margin: 24px 0; }
+        .price-row { display: flex; justify-content: space-between; margin: 6px 0; font-weight: 600; color: var(--primary); }
+        .total { border-top: 2px solid var(--accent); padding-top: 12px; margin-top: 12px; font-size: 1.4rem; color: var(--accent); font-weight: 900; }
+        
+        .form-actions { display: flex; align-items: center; gap: 12px; margin-top: 18px; }
+        .btn-submit { flex: 1; padding: 12px 16px; background: var(--accent); color: #fff; border: none; border-radius: 6px; font-weight: 700; cursor: pointer; font-size: 1rem; transition: background 0.2s; }
+        .btn-submit:hover { background: var(--primary); }
+        .btn-cancel { padding: 12px 20px; background: #e8e8e8; color: var(--primary); border: none; border-radius: 6px; font-weight: 700; cursor: pointer; text-decoration: none; display: inline-block; text-align: center; font-size: 1rem; }
+        .btn-cancel:hover { background: #d0d0d0; }
+
+        .site-footer { width: 100%; box-sizing: border-box; background: var(--card); border-top: 2px solid var(--accent); padding: 18px 36px; display: flex; justify-content: space-between; align-items: center; position: fixed; left: 0; right: 0; bottom: 0; z-index: 1000; }
+        .site-footer .footer-left { display: flex; align-items: center; gap: 12px; }
+        .site-footer .footer-left img { height: 70px; width: auto; display: block; }
+        .site-footer .sub-name { font-weight: 700; color: var(--primary); font-size: 1.2rem; }
+        .site-footer .contact { margin-top: 4px; font-weight: 700; color: var(--primary); font-size: 1.05rem; }
+        
+        @media(max-width:900px){
+            .form-row { grid-template-columns: 1fr; }
+            .form-actions { flex-direction: column; }
+            .btn-submit, .btn-cancel { width: 100%; }
+            .site-footer { flex-direction: column; align-items: flex-start; padding: 12px; }
+            main { padding-bottom: 180px; }
+        }
+        
+        .book-title {
+            position: relative;
+            left: 90px;
+        }
+
+    </style>
+</head>
+<body>
+<header class="page-header">
+    <div></div>
+    <div class="header-center book-title">BOOK A DATE</div>
+    <div class="header-right">
+        <a href="index.html" class="header-btn">← Calendar</a>
+        <a href="index.html" onclick="logout(event)" class="header-btn">Logout</a>
+    </div>
+</header>
+
+<main>
+    <div class="form-container">
+        <h1>Court Booking Form</h1>
+
+        <div id="error-message"></div>
+        <div id="success-message"></div>
+
+        <form id="booking-form">
+            <div class="form-group">
+                <label for="date">Select Date *</label>
+                <input type="date" id="date" name="date" required>
+            </div>
+
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="start-time">Start Time *</label>
+                    <select id="start-time" name="start-time" required></select>
+                </div>
+                <div class="form-group">
+                    <label for="end-time">End Time *</label>
+                    <select id="end-time" name="end-time" required></select>
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label for="name">Your Name *</label>
+                <input type="text" id="name" name="name" required>
+            </div>
+
+            <div class="form-group">
+                <label for="reason">Reason for Booking *</label>
+                <textarea id="reason" name="reason" required></textarea>
+            </div>
+
+            <div class="form-group">
+                <div class="checkbox-group">
+                    <input type="checkbox" id="is-homeowner" name="is-homeowner">
+                    <label for="is-homeowner">I am a Marigold Homeowner (Discounted Rate)</label>
+                </div>
+            </div>
+
+            <div class="form-group">
+                <div class="checkbox-group">
+                    <input type="checkbox" id="electricity" name="electricity">
+                    <label for="electricity">I need Electricity (+ ₱150)</label>
+                </div>
+            </div>
+
+            <div class="price-summary">
+                <div class="price-row">
+                    <span>Hourly Rate (Non-Homeowner):</span>
+                    <span>₱400/hour</span>
+                </div>
+                <div class="price-row">
+                    <span>Hourly Rate (Homeowner):</span>
+                    <span>₱200/hour</span>
+                </div>
+                <div class="price-row" id="duration-display" style="border-top:1px solid rgba(0,0,0,0.1);padding-top:8px;margin-top:8px">
+                    <span>Duration:</span>
+                    <span id="hours-count">0 hours</span>
+                </div>
+                <div class="price-row" id="base-price-row">
+                    <span>Base Cost:</span>
+                    <span id="base-price">₱0.00</span>
+                </div>
+                <div class="price-row" id="electricity-price-row" style="display:none">
+                    <span>Electricity Fee:</span>
+                    <span id="electricity-price">₱150.00</span>
+                </div>
+                <div class="price-row total">
+                    <span>TOTAL:</span>
+                    <span id="total-price">₱0.00</span>
+                </div>
+            </div>
+
+            <div class="form-actions">
+                <button type="submit" class="btn-submit">Confirm Booking</button>
+                <a href="index.html" class="btn-cancel">Cancel</a>
+            </div>
+        </form>
+    </div>
+</main>
+
+<footer class="site-footer">
+    <div class="footer-left">
+        <img src="assets/logo.png" alt="Marigold Logo">
+        <div>
+            <div class="sub-name">MARIGOLD SUBDIVISION</div>
+            <div class="contact">Contact: <a href="tel:0962620781" style="color:var(--primary);text-decoration:none;">0962620781</a></div>
+        </div>
+    </div>
+</footer>
+
+<script src="app.js"></script>
+<script>
+function getQueryParam(param) {
+    const urlParams = new URLSearchParams(window.location.search);
+    return urlParams.get(param);
+}
+
+function initBookingForm() {
+    if (typeof AuthSystem === 'undefined') {
+        console.error('AuthSystem context not compiled.');
+        return;
+    }
+
+    AuthSystem.init();
+    if (!AuthSystem.isLoggedIn()) {
+        window.location.href = 'index.html';
+        return;
+    }
+
+    const dateParam = getQueryParam('date');
+    if (dateParam) {
+        document.getElementById('date').value = dateParam;
+    }
+
+    document.getElementById('start-time').addEventListener('change', updatePrice);
+    document.getElementById('end-time').addEventListener('change', updatePrice);
+    document.getElementById('is-homeowner').addEventListener('change', updatePrice);
+    document.getElementById('electricity').addEventListener('change', updatePrice);
+
+    const today = new Date().toISOString().split('T')[0];
+    document.getElementById('date').min = today;
+    document.getElementById('start-time').min = '06:00';
+    document.getElementById('start-time').max = '19:00';
+    document.getElementById('end-time').min = '07:00';
+    document.getElementById('end-time').max = '20:00';
+}
+
+function updatePrice() {
+    const startTime = document.getElementById('start-time').value;
+    const endTime = document.getElementById('end-time').value;
+    const isHomeowner = document.getElementById('is-homeowner').checked;
+    const electricity = document.getElementById('electricity').checked;
+
+    if (!startTime || !endTime) return;
+
+    const start = parseInt(startTime.split(':')[0]);
+    const end = parseInt(endTime.split(':')[0]);
+
+    if (end <= start) {
+        document.getElementById('hours-count').textContent = 'Invalid time range';
+        document.getElementById('base-price').textContent = '₱0.00';
+        document.getElementById('total-price').textContent = '₱0.00';
+        return;
+    }
+
+    const hours = end - start;
+    const hourlyRate = isHomeowner ? 200 : 400;
+    const basePrice = hours * hourlyRate;
+    const electricityFee = electricity ? 150 : 0;
+    const total = basePrice + electricityFee;
+
+    document.getElementById('hours-count').textContent = `${hours} hour${hours !== 1 ? 's' : ''}`;
+    document.getElementById('base-price').textContent = `₱${basePrice.toFixed(2)}`;
+    document.getElementById('total-price').textContent = `₱${total.toFixed(2)}`;
+
+    if (electricity) {
+        document.getElementById('electricity-price-row').style.display = 'flex';
+    } else {
+        document.getElementById('electricity-price-row').style.display = 'none';
+    }
+}
+
+document.getElementById('booking-form').addEventListener('submit', function(e) {
+    e.preventDefault();
+
+    const date = document.getElementById('date').value;
+    const startTime = document.getElementById('start-time').value;
+    const endTime = document.getElementById('end-time').value;
+    const name = document.getElementById('name').value.trim();
+    const reason = document.getElementById('reason').value.trim();
+    const isHomeowner = document.getElementById('is-homeowner').checked;
+    const electricity = document.getElementById('electricity').checked;
+
+    const errorDiv = document.getElementById('error-message');
+    const successDiv = document.getElementById('success-message');
+    errorDiv.innerHTML = '';
+    successDiv.innerHTML = '';
+
+    if (!date || !startTime || !endTime || !name || !reason) {
+        errorDiv.innerHTML = '<div class="error">Please fill in all required fields.</div>';
+        return;
+    }
+
+    const start = parseInt(startTime.split(':')[0]);
+    const end = parseInt(endTime.split(':')[0]);
+
+    if (end <= start) {
+        errorDiv.innerHTML = '<div class="error">End time must be after start time.</div>';
+        return;
+    }
+
+    if (start < 6 || end > 20) {
+        errorDiv.innerHTML = '<div class="error">Booking hours must be between 06:00 and 20:00.</div>';
+        return;
+    }
+
+    if (end - start > 8) {
+        errorDiv.innerHTML = '<div class="error">Maximum booking duration is 8 hours.</div>';
+        return;
+    }
+
+    if (typeof BookingSystem === 'undefined') {
+        errorDiv.innerHTML = '<div class="error">Booking operational layer not compiled.</div>';
+        return;
+    }
+
+    const result = BookingSystem.createBooking(date, startTime, endTime, name, false, reason, isHomeowner, electricity);
+
+    if (result && result.success) {
+        sessionStorage.setItem('lastBooking', JSON.stringify(result.booking));
+        successDiv.innerHTML = `<div class="success">Booking confirmed. Redirecting to context dashboard...</div>`;
+        setTimeout(() => {
+            window.location.href = 'pricing-info.html';
+        }, 2000);
+    } else {
+        errorDiv.innerHTML = `<div class="error">${result && result.error ? result.error : 'Conflict structural error during generation.'}</div>`;
+    }
+});
+
+function logout(e) {
+    e.preventDefault();
+    if (typeof AuthSystem !== 'undefined') {
+        AuthSystem.logout();
+    }
+    window.location.href = 'index.html';
+}
+
+document.addEventListener('DOMContentLoaded', initBookingForm);
+</script>
+</body>
+</html>

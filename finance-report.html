@@ -1,0 +1,323 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <title>Finance Report - Marigold</title>
+    <style>
+        :root {
+            --primary: #1b3a0d;
+            --accent: #2d5016;
+            --bg: #cfd6d9;
+            --card: #ffffff;
+            --muted: #3d6b1f;
+        }
+        * { box-sizing: border-box; }
+        body {
+            margin: 0;
+            background: var(--bg);
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial;
+            display: flex;
+            flex-direction: column;
+            min-height: 100vh;
+        }
+
+        main {
+            flex: 1; 
+        }
+
+        .page-header { display: flex; align-items: center; justify-content: space-between; padding: 16px 40px; background: var(--accent); color: #fff; border-bottom: 2px solid rgba(0,0,0,0.06); }
+        .header-center { flex: 1; text-align: center; font-weight: 700; font-size: 1.3rem; letter-spacing: 1px; color: #ffffff; }
+        .header-right { display: flex; gap: 16px; align-items: center; color: #ffffff; font-weight: 600; }
+        .header-link { background: #fff; color: var(--accent); padding: 8px 12px; border-radius: 8px; text-decoration: none; font-weight: 700; border: 2px solid rgba(255,255,255,0.85); }
+        .header-link:hover { background: #f0f0f0; }
+        
+        .container { max-width: 1200px; margin: 28px auto; padding: 46px; background: var(--card); border-radius: 12px; box-shadow: 0 14px 34px rgba(10,20,30,0.08); transform: scale(0.95); transform-origin: top center; }
+        
+        h1, h2 { text-align: center; color: var(--accent); margin: 0; }
+        h1 { font-size: 2rem; margin-bottom: 6px; }
+        h2 { font-weight: 600; font-size: 1.2rem; margin-bottom: 18px; color: var(--muted); }
+
+        .filter-group { display: flex; gap: 12px; margin-bottom: 24px; align-items: center; justify-content: center; }
+        .filter-group label { font-weight: 700; color: var(--primary); }
+        .filter-group select { padding: 8px 12px; border: 2px solid var(--accent); border-radius: 6px; font-size: 0.95rem; background: #fff; color: var(--primary); font-weight: 600; }
+        
+        table { width: 100%; border-collapse: collapse; margin-top: 12px; font-size: 1.05rem; }
+        th, td { padding: 12px 14px; border-bottom: 1px solid #eee; text-align: left; }
+        th { background: #f0f8e8; color: var(--accent); font-weight: 700; }
+        
+        .totals { margin-top: 24px; display: flex; gap: 20px; justify-content: center; align-items: center; padding: 24px; background: linear-gradient(135deg, #f0f8e8 0%, #e8f5e0 100%); border-radius: 12px; border: 2px solid var(--accent); margin-bottom: 24px; }
+        .totals > div { flex: 1; text-align: center; padding: 12px; }
+        .totals > div strong { display: block; font-size: 0.95rem; color: var(--accent); margin-bottom: 6px; text-transform: uppercase; letter-spacing: 0.5px; }
+        .totals > div .amount { display: block; font-size: 2rem; font-weight: 900; color: var(--primary); }
+        
+        .status { cursor: pointer; padding: 6px 12px; border-radius: 20px; font-weight: 700; font-size: 0.85rem; display: inline-block; transition: opacity 0.2s; text-align: center; min-width: 80px; }
+        .status.paid { background: #d4edda; color: #155724; border: 1px solid #c3e6cb; }
+        .status.pending { background: #fff3cd; color: #856404; border: 1px solid #ffeeba; }
+
+        .site-footer { width: 100%; box-sizing: border-box; background: var(--card); border-top: 2px solid var(--accent); padding: 18px 36px; text-align: center; position: fixed; left: 0; right: 0; bottom: 0; z-index: 1000; }
+        .site-footer p { margin: 0; color: var(--muted); font-weight: 600; }
+        
+        main { padding-bottom: 140px; }
+        @media(max-width:760px){
+            .filter-group { flex-direction: column; gap: 8px; }
+            .totals { flex-direction: column; gap: 12px; }
+            .site-footer { padding: 12px; }
+            main { padding-bottom: 180px; }
+        }
+        
+        .pagination { text-align: center; margin-top: 24px; display: flex; justify-content: center; align-items: center; gap: 12px; }
+        .pagination button { padding: 8px 14px; background: var(--accent); color: #fff; border: none; border-radius: 20px; cursor: pointer; font-weight: 700; box-shadow: 0 4px 12px rgba(45,80,22,0.12); font-size: 0.95rem; }
+        .pagination button:hover { background: var(--primary); transform: translateY(-1px); }
+        .pagination button:disabled { background: #ccc; cursor: not-allowed; transform: none; box-shadow: none; }
+        #finance-page-info { font-weight: 700; color: var(--primary); }
+        
+        .finance-report {
+            position: relative;
+            left: 190px;
+        }
+    </style>
+</head>
+<body>
+    <header class="page-header" role="banner">
+        <div></div>
+        <div class="header-center finance-report">FINANCE REPORT - MARIGOLD SUBDIVISION</div>
+        <div class="header-right">
+            <span id="header-user">Welcome</span>
+            <a href="admin-dashboard.html" class="header-link">Dashboard</a>
+            <a href="index.html" onclick="logout(event)" class="header-link">Logout</a>
+        </div>
+    </header>
+
+    <main class="container">
+        <h1>Finance Report</h1>
+        <h2 id="report-title"></h2>
+
+        <div class="filter-group">
+            <label for="report-month">Month:</label>
+            <select id="report-month">
+                </select>
+            <label for="report-year">Year:</label>
+            <select id="report-year">
+                </select>
+            <button onclick="updateReport()" style="padding:8px 16px;background:var(--accent);color:#fff;border:none;border-radius:6px;font-weight:700;cursor:pointer">Update Report</button>
+        </div>
+
+        <div class="totals">
+            <div>
+                <strong>Expected Total</strong>
+                <span class="amount" id="total-expected">₱0.00</span>
+            </div>
+            <div>
+                <strong>Amount Collected</strong>
+                <span class="amount" id="total-collected">₱0.00</span>
+            </div>
+            <div>
+                <strong>Outstanding Balance</strong>
+                <span class="amount" id="total-outstanding">₱0.00</span>
+            </div>
+        </div>
+
+        <table id="finance-table">
+            <thead>
+                <tr>
+                    <th>Date</th>
+                    <th>Time</th>
+                    <th>Booker Name</th>
+                    <th>Type</th>
+                    <th>Hours</th>
+                    <th>Rate</th>
+                    <th>Electricity</th>
+                    <th>Total</th>
+                    <th>Payment Status</th>
+                </tr>
+            </thead>
+            <tbody id="finance-tbody">
+                </tbody>
+        </table>
+
+        <div class="pagination">
+            <button onclick="previousFinancePage()" id="finance-prev-btn">← Previous</button>
+            <span id="finance-page-info"></span>
+            <button onclick="nextFinancePage()" id="finance-next-btn">Next →</button>
+        </div>
+    </main>
+
+    <footer class="site-footer">
+        <p>© 2026 Marigold Subdivision Court Booking System</p>
+    </footer>
+
+    <script src="app.js"></script>
+    <script>
+        let reportMonth = new Date().getMonth() + 1;
+        let reportYear = new Date().getFullYear();
+        let currentFinancePage = 1;
+        const financePerPage = 10;
+
+        function initFinanceReport() {
+            if (typeof AuthSystem === 'undefined') {
+                console.error('AuthSystem context not found.');
+                return;
+            }
+            
+            AuthSystem.init();
+            if (!AuthSystem.isLoggedIn()) {
+                window.location.href = 'index.html';
+                return;
+            }
+            
+            const currentRole = AuthSystem.getRole();
+            const resolvedAdminRole = typeof ROLES !== 'undefined' ? ROLES.ADMIN : 'admin';
+            const resolvedSecRole = typeof ROLES !== 'undefined' ? ROLES.SECRETARY : 'secretary';
+            const resolvedSuperRole = typeof ROLES !== 'undefined' ? ROLES.SUPER_ADMIN : 'super_admin';
+
+            if (![resolvedSuperRole, resolvedAdminRole, resolvedSecRole].includes(currentRole)) {
+                window.location.href = 'index.html';
+                return;
+            }
+
+            const user = AuthSystem.getCurrentUser();
+            document.getElementById('header-user').textContent = `Welcome, ${user.username}`;
+
+            const monthSelect = document.getElementById('report-month');
+            const yearSelect = document.getElementById('report-year');
+
+            const months = ['January', 'February', 'March', 'April', 'May', 'June',
+                           'July', 'August', 'September', 'October', 'November', 'December'];
+            months.forEach((month, index) => {
+                const option = document.createElement('option');
+                option.value = index + 1;
+                option.textContent = month;
+                if (index + 1 === reportMonth) option.selected = true;
+                monthSelect.appendChild(option);
+            });
+
+            for (let year = reportYear - 3; year <= reportYear + 3; year++) {
+                const option = document.createElement('option');
+                option.value = year;
+                option.textContent = year;
+                if (year === reportYear) option.selected = true;
+                yearSelect.appendChild(option);
+            }
+
+            monthSelect.addEventListener('change', () => {
+                reportMonth = parseInt(monthSelect.value);
+                currentFinancePage = 1;
+                updateReport();
+            });
+
+            yearSelect.addEventListener('change', () => {
+                reportYear = parseInt(yearSelect.value);
+                currentFinancePage = 1;
+                updateReport();
+            });
+
+            updateReport();
+        }
+
+        function updateReport() {
+            if (typeof BookingSystem === 'undefined') return;
+            
+            const bookings = BookingSystem.getBookingsByMonth(reportMonth, reportYear) || [];
+            
+            let expectedTotal = 0;
+            let collectedTotal = 0;
+
+            bookings.forEach(b => {
+                expectedTotal += b.totalPrice;
+                if (b.isPaid) {
+                    collectedTotal += b.totalPrice;
+                }
+            });
+
+            const outstanding = expectedTotal - collectedTotal;
+
+            document.getElementById('total-expected').textContent = `₱${expectedTotal.toFixed(2)}`;
+            document.getElementById('total-collected').textContent = `₱${collectedTotal.toFixed(2)}`;
+            document.getElementById('total-outstanding').textContent = `₱${outstanding.toFixed(2)}`;
+
+            const monthNames = ['January', 'February', 'March', 'April', 'May', 'June',
+                              'July', 'August', 'September', 'October', 'November', 'December'];
+            document.getElementById('report-title').textContent = `${monthNames[reportMonth - 1]} ${reportYear}`;
+
+            renderFinanceTable(bookings);
+        }
+
+        function renderFinanceTable(bookings) {
+            const totalPages = Math.ceil(bookings.length / financePerPage);
+            const startIndex = (currentFinancePage - 1) * financePerPage;
+            const pagedBookings = bookings.slice(startIndex, startIndex + financePerPage);
+
+            const tbody = document.getElementById('finance-tbody');
+            tbody.innerHTML = '';
+
+            if (pagedBookings.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="9" style="text-align:center;color:#999;padding:24px;">No bookings found for this period.</td></tr>';
+            }
+
+            pagedBookings.forEach(b => {
+                const startHour = parseInt(b.startTime.split(':')[0]);
+                const endHour = parseInt(b.endTime.split(':')[0]);
+                const hours = endHour - startHour;
+                const hourlyRate = b.isHomeowner ? 200 : 400;
+                const electricityFee = b.electricity ? 150 : 0;
+
+                const statusClass = b.isPaid ? 'paid' : 'pending';
+                const statusText = b.isPaid ? 'Paid' : 'Pending';
+                const tr = document.createElement('tr');
+                tr.innerHTML = `
+                    <td>${b.date}</td>
+                    <td>${b.startTime}-${b.endTime}</td>
+                    <td>${b.name}</td>
+                    <td>${b.isHomeowner ? 'Homeowner' : 'Non-Homeowner'}</td>
+                    <td>${hours}</td>
+                    <td>₱${hourlyRate}/hr</td>
+                    <td>${electricityFee > 0 ? '₱' + electricityFee : '-'}</td>
+                    <td><strong>₱${b.totalPrice.toFixed(2)}</strong></td>
+                    <td><span class="status ${statusClass}" onclick="togglePaymentStatus(${b.id})" title="Click to change style">${statusText}</span></td>
+                `;
+                tbody.appendChild(tr);
+            });
+
+            document.getElementById('finance-page-info').textContent = `Page ${currentFinancePage} of ${Math.max(1, totalPages)}`;
+            document.getElementById('finance-prev-btn').disabled = currentFinancePage === 1;
+            document.getElementById('finance-next-btn').disabled = currentFinancePage === totalPages || bookings.length === 0;
+        }
+
+        function togglePaymentStatus(id) {
+            if (typeof BookingSystem === 'undefined') return;
+            const bookings = BookingSystem.getBookings();
+            const booking = bookings.find(b => b.id === id);
+            if (booking) {
+                BookingSystem.updatePaidStatus(id, !booking.isPaid);
+                updateReport();
+            }
+        }
+
+        function previousFinancePage() {
+            if (currentFinancePage > 1) {
+                currentFinancePage--;
+                updateReport();
+            }
+        }
+
+        function nextFinancePage() {
+            if (typeof BookingSystem === 'undefined') return;
+            const bookings = BookingSystem.getBookingsByMonth(reportMonth, reportYear) || [];
+            const totalPages = Math.ceil(bookings.length / financePerPage);
+            if (currentFinancePage < totalPages) {
+                currentFinancePage++;
+                updateReport();
+            }
+        }
+
+        function logout(e) {
+            e.preventDefault();
+            AuthSystem.logout();
+            window.location.href = 'index.html';
+        }
+
+        document.addEventListener('DOMContentLoaded', initFinanceReport);
+    </script>
+</body>
+</html>

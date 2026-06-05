@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login - Marigold Subdivision Court Booking</title>
+    <style>
+        :root{
+            --primary:#1b3a0d;
+            --accent:#2d5016;
+            --bg:#cfd6d9;
+            --card:#ffffff;
+            --muted:#3d6b1f;
+        }
+        * { box-sizing: border-box; }
+        
+        body {
+            margin: 0;
+            background: var(--bg);
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial;
+            display: flex;
+            flex-direction: column;
+            min-height: 100vh;
+            color: var(--primary);
+        }
+
+        main {
+            flex: 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 40px 24px;
+        }
+
+        .page-header { 
+            display: flex; 
+            align-items: center; 
+            justify-content: space-between; 
+            padding: 16px 40px; 
+            background: var(--accent); 
+            color: #ffffff; 
+            border-bottom: 2px solid rgba(0,0,0,0.06); 
+        }
+        .header-center { 
+            flex: 1; 
+            text-align: center; 
+            font-weight: 700; 
+            color: #ffffff; 
+            letter-spacing: 1px; 
+            font-size: 1.3rem; 
+        }
+        .header-right { 
+            width: auto; 
+            display: flex; 
+            justify-content: flex-end; 
+            align-items: center; 
+        }
+        .header-btn { 
+            background: #ffffff; 
+            color: var(--accent); 
+            padding: 10px 20px; 
+            border-radius: 10px; 
+            text-decoration: none; 
+            font-weight: 700; 
+            border: 2px solid rgba(255,255,255,0.85); 
+            transition: all 0.2s ease;
+        }
+        .header-btn:hover { 
+            background: #f0f0f0; 
+            transform: scale(1.03); 
+        }
+
+        .login-box { 
+            background: var(--card); 
+            padding: 48px; 
+            border-radius: 12px; 
+            border: 2px solid rgba(0,0,0,0.04); 
+            box-shadow: 0 14px 34px rgba(10,20,30,0.08); 
+            max-width: 500px; 
+            width: 100%; 
+        }
+        .login-box h1 { 
+            text-align: center; 
+            color: var(--accent); 
+            margin: 0 0 24px 0; 
+            font-size: 2rem; 
+            font-weight: 800;
+        }
+        
+        .form-group { margin-bottom: 20px; }
+        .form-group label { 
+            display: block; 
+            font-weight: 700; 
+            color: var(--muted); 
+            margin-bottom: 8px; 
+            font-size: 0.95rem;
+        }
+        .form-group input { 
+            width: 100%; 
+            padding: 12px 14px; 
+            border-radius: 8px; 
+            border: 2px solid #eee; 
+            font-size: 1rem; 
+            color: var(--primary);
+            background: #ffffff;
+            transition: border-color 0.2s;
+        }
+        .form-group input:focus {
+            outline: none;
+            border-color: var(--accent);
+        }
+        
+        .login-btn { 
+            width: 100%; 
+            padding: 14px 16px; 
+            background: var(--accent); 
+            color: #ffffff; 
+            border: none; 
+            border-radius: 8px; 
+            font-weight: 700; 
+            cursor: pointer; 
+            font-size: 1rem; 
+            transition: background 0.2s;
+        }
+        .login-btn:hover { background: var(--primary); }
+        
+        .error { 
+            background: #fdecea; 
+            padding: 12px; 
+            border-radius: 8px; 
+            color: #900; 
+            margin-bottom: 16px; 
+            border-left: 4px solid #900;
+            font-weight: 600;
+        }
+        .info-box { 
+            background: #f0f8e8; 
+            border-left: 4px solid var(--accent); 
+            padding: 14px; 
+            margin-top: 24px; 
+            border-radius: 6px; 
+            font-size: 0.9rem; 
+            color: var(--primary); 
+            line-height: 1.5;
+        }
+
+        .site-footer { 
+            width: 100%; 
+            box-sizing: border-box; 
+            background: var(--card); 
+            border-top: 2px solid var(--accent); 
+            padding: 24px 40px; 
+            display: flex; 
+            gap: 20px; 
+            align-items: center; 
+            justify-content: space-between; 
+        }
+        .site-footer .footer-left { 
+            display: flex; 
+            gap: 12px; 
+            align-items: center; 
+        }
+        .site-footer .sub-name { font-weight: 700; color: var(--primary); font-size: 1.1rem; }
+        .site-footer .address { color: var(--muted); font-size: 0.95rem; }
+        .site-footer .contact { font-weight: 700; color: var(--primary); }
+        
+        @media(max-width:760px){ 
+            .site-footer { flex-direction: column; align-items: flex-start; padding: 18px 24px; } 
+            .login-box { padding: 32px 24px; }
+        }
+        .marigold {
+            position: relative;
+            left: 60px; 
+        }
+    </style>
+</head>
+<body>
+<header class="page-header" role="banner">
+    <div class="header-left"></div>
+    <div class="header-center marigold">MARIGOLD SUBDIVISION COURT BOOKING</div>
+    <div class="header-right">
+        <a href="index.html" class="header-btn">Home</a>
+    </div>
+</header>
+
+<main>
+    <div class="login-box">
+        <h1>Login</h1>
+
+        <div id="error-message"></div>
+
+        <form id="login-form" onsubmit="return handleLogin(event)">
+            <div class="form-group">
+                <label for="username">Username</label>
+                <input type="text" id="username" name="username" required autofocus>
+            </div>
+
+            <div class="form-group">
+                <label for="password">Password</label>
+                <input type="password" id="password" name="password" required>
+            </div>
+
+            <button type="submit" class="login-btn">Login</button>
+        </form>
+        
+        <div class="info-box">
+            <strong>Default Demo System Accounts:</strong><br>
+            • Admin Workspace: <code>admin</code> / <code>admin123</code><br>
+            • Secretary Portal: <code>secretary</code> / <code>secretary123</code><br>
+        </div> 
+    </div>
+</main>
+
+<footer class="site-footer">
+    <div class="footer-left">
+        <div>
+            <div class="sub-name">MARIGOLD SUBDIVISION</div>
+            <div class="address">Court Booking and Reservation System</div>
+        </div>
+    </div>
+    <div class="contact">Contact: <a href="tel:0962620781" style="color:var(--primary); text-decoration:none;">0962620781</a></div>
+</footer>
+
+<script src="app.js"></script>
+<script>
+function handleLogin(e) {
+    e.preventDefault();
+
+    if (typeof AuthSystem === 'undefined') {
+        document.getElementById('error-message').innerHTML = '<div class="error">Core system runtime error. Check app.js linkage.</div>';
+        return false;
+    }
+
+    const username = document.getElementById('username').value.trim();
+    const password = document.getElementById('password').value.trim();
+    const errorDiv = document.getElementById('error-message');
+
+    if (AuthSystem.login(username, password)) {
+        window.location.href = AuthSystem.getHomePage();
+    } else {
+        errorDiv.innerHTML = '<div class="error">Invalid username or password. Please try again.</div>';
+        document.getElementById('password').value = '';
+        document.getElementById('username').focus();
+    }
+
+    return false;
+}
+
+document.addEventListener('DOMContentLoaded', () => {
+    if (typeof AuthSystem !== 'undefined') {
+        AuthSystem.init();
+        if (AuthSystem.isLoggedIn()) {
+            window.location.href = AuthSystem.getHomePage();
+        }
+    }
+});
+</script>
+</body>
+</html>

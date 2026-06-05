@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <title>Activity Log - Marigold</title>
+    <style>
+        :root {
+            --primary: #1b3a0d;
+            --accent: #2d5016;
+            --bg: #cfd6d9;
+            --card: #ffffff;
+            --muted: #3d6b1f;
+        }
+        html, body { height: 100%; margin: 0; }
+        body { 
+            display: flex; 
+            flex-direction: column; 
+            min-height: 100vh; 
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial; 
+            background: var(--bg); 
+            color: var(--primary); 
+        }
+        main { flex: 1; }
+        
+        .page-header { display: flex; align-items: center; justify-content: space-between; padding: 16px 40px; background: var(--accent); color: #fff; border-bottom: 2px solid rgba(0,0,0,0.06); position: relative; }
+        .header-center { position: absolute; left: 50%; transform: translateX(-50%); font-weight: 700; color: #fff; letter-spacing: 1px; font-size: 1.3rem; }
+        .header-right { display: flex; gap: 16px; align-items: center; color: #ffffff; font-weight: 600; }
+        .header-link { background: #fff; color: var(--accent); padding: 8px 12px; border-radius: 8px; text-decoration: none; font-weight: 700; border: 2px solid rgba(255,255,255,0.85); }
+        .header-link:hover { background: #f0f0f0; }
+        
+        .container { max-width: 1200px; margin: 28px auto; padding: 46px; background: var(--card); border-radius: 12px; box-shadow: 0 14px 34px rgba(10,20,30,0.08); transform: scale(0.95); transform-origin: top center; }
+        .container h2 { margin: 0 0 6px 0; text-align: center; font-size: 2rem; color: var(--accent); font-weight: 800; letter-spacing: 1px; }
+        .container .title-decor { display: block; margin: 8px auto 18px auto; width: 80px; height: 6px; background: linear-gradient(90deg, var(--accent), #79a561); border-radius: 6px; }
+        
+        table { width: 100%; border-collapse: collapse; font-size: 1.05rem; margin-top: 12px; }
+        th, td { padding: 12px 14px; border-bottom: 1px solid #eee; text-align: left; }
+        th { background: #f0f8e8; color: var(--accent); font-weight: 700; }
+        
+        .muted { color: var(--muted); margin-bottom: 18px; text-align: center; font-weight: 600; font-size: 1.1rem; }
+        
+        .site-footer { width: 100%; box-sizing: border-box; background: var(--card); border-top: 2px solid var(--accent); padding: 18px 36px; display: flex; justify-content: space-between; align-items: center; position: fixed; left: 0; right: 0; bottom: 0; z-index: 1000; }
+        .site-footer .footer-left { display: flex; gap: 12px; align-items: center; }
+        .site-footer .footer-left img { height: 70px; width: auto; display: block; }
+        .site-footer .sub-name { font-weight: 700; color: var(--primary); font-size: 1.2rem; }
+        .site-footer .contact { margin-top: 4px; font-weight: 700; color: var(--primary); font-size: 1.05rem; }
+        
+        main { padding-bottom: 140px; }
+        @media(max-width:760px){
+            .site-footer { flex-direction: column; align-items: flex-start; padding: 12px; }
+            main { padding-bottom: 180px; }
+        }
+        
+        .pagination { text-align: center; margin-top: 24px; display: flex; justify-content: center; align-items: center; gap: 12px; }
+        .pagination button { padding: 8px 14px; background: var(--accent); color: #fff; border: none; border-radius: 20px; cursor: pointer; font-weight: 700; box-shadow: 0 4px 12px rgba(45,80,22,0.12); font-size: 0.95rem; }
+        .pagination button:hover { background: var(--primary); transform: translateY(-1px); }
+        .pagination button:disabled { background: #ccc; cursor: not-allowed; transform: none; box-shadow: none; }
+        #page-info { font-weight: 700; color: var(--primary); }
+    </style>
+</head>
+<body>
+<header class="page-header" role="banner">
+    <div></div>
+    <div class="header-center">MARIGOLD SUBDIVISION COURT BOOKING</div>
+    <div class="header-right">
+        <span id="header-user">Welcome</span>
+        <a href="admin-dashboard.html" class="header-link">Dashboard</a>
+        <a href="index.html" onclick="logout(event)" class="header-link">Logout</a>
+    </div>
+</header>
+
+<main>
+    <div class="container">
+        <h2>Activity Log</h2>
+        <div class="title-decor"></div>
+        <div class="muted">Recent booking activity (create / delete) with user information</div>
+
+        <table id="activity-table">
+            <thead>
+                <tr>
+                    <th>Timestamp</th>
+                    <th>User</th>
+                    <th>Action</th>
+                    <th>Details</th>
+                </tr>
+            </thead>
+            <tbody id="activity-tbody">
+                </tbody>
+        </table>
+
+        <div class="pagination">
+            <button onclick="previousPage()" id="prev-btn">← Previous</button>
+            <span id="page-info"></span>
+            <button onclick="nextPage()" id="next-btn">Next →</button>
+        </div>
+    </div>
+</main>
+
+<footer class="site-footer">
+    <div class="footer-left">
+        <img src="assets/logo.png" alt="Marigold Logo">
+        <div>
+            <div class="sub-name">MARIGOLD SUBDIVISION</div>
+            <div class="contact">Contact: <a href="tel:0962620781" style="color:var(--primary);text-decoration:none;">0962620781</a></div>
+        </div>
+    </div>
+</footer>
+
+<script src="app.js"></script>
+<script>
+let currentPage = 1;
+const perPage = 10;
+
+function initActivityLog() {
+    if (typeof AuthSystem === 'undefined') {
+        console.error('AuthSystem context not compiled.');
+        return;
+    }
+
+    AuthSystem.init();
+    if (!AuthSystem.isLoggedIn()) {
+        window.location.href = 'index.html';
+        return;
+    }
+
+    const currentRole = AuthSystem.getRole();
+    const resolvedSuperRole = typeof ROLES !== 'undefined' ? ROLES.SUPER_ADMIN : 'super_admin';
+
+    if (currentRole !== resolvedSuperRole) {
+        window.location.href = 'admin-dashboard.html';
+        return;
+    }
+
+    const user = AuthSystem.getCurrentUser();
+    document.getElementById('header-user').textContent = `Welcome, ${user.username}`;
+    
+    renderActivityLog();
+}
+
+function renderActivityLog() {
+    if (typeof ActivityLog === 'undefined') return;
+
+    const allLogs = ActivityLog.getAll() || [];
+    const totalPages = Math.ceil(allLogs.length / perPage);
+    const startIndex = (currentPage - 1) * perPage;
+    const logs = allLogs.slice(startIndex, startIndex + perPage);
+
+    const tbody = document.getElementById('activity-tbody');
+    tbody.innerHTML = '';
+
+    if (logs.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="4" style="text-align:center;color:#999;padding:24px;">No activity recorded yet</td></tr>';
+    }
+
+    logs.forEach(log => {
+        const tr = document.createElement('tr');
+        const datetime = new Date(log.createdAt).toLocaleString();
+        tr.innerHTML = `
+            <td>${datetime}</td>
+            <td><strong>${log.username}</strong></td>
+            <td><span style="background:#f0f8e8;color:var(--accent);padding:6px 12px;border-radius:20px;font-weight:700;font-size:0.9rem;border:1px solid #d4e8d4;">${log.action}</span></td>
+            <td>${log.details}</td>
+        `;
+        tbody.appendChild(tr);
+    });
+
+    document.getElementById('page-info').textContent = `Page ${currentPage} of ${Math.max(1, totalPages)}`;
+    document.getElementById('prev-btn').disabled = currentPage === 1;
+    document.getElementById('next-btn').disabled = currentPage === totalPages || allLogs.length === 0;
+}
+
+function previousPage() {
+    if (currentPage > 1) {
+        currentPage--;
+        renderActivityLog();
+    }
+}
+
+function nextPage() {
+    if (typeof ActivityLog === 'undefined') return;
+    const allLogs = ActivityLog.getAll() || [];
+    const totalPages = Math.ceil(allLogs.length / perPage);
+    if (currentPage < totalPages) {
+        currentPage++;
+        renderActivityLog();
+    }
+}
+
+function logout(e) {
+    e.preventDefault();
+    AuthSystem.logout();
+    window.location.href = 'index.html';
+}
+
+document.addEventListener('DOMContentLoaded', initActivityLog);
+</script>
+</body>
+</html>

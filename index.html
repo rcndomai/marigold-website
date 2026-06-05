@@ -1,0 +1,587 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <title>Booking Calendar - Marigold</title>
+    <style>
+        :root{
+            --primary:#1b3a0d;
+            --accent:#2d5016;
+            --bg:#cfd6d9;
+            --card:#ffffff;
+            --muted:#3d6b1f;
+        }
+        *{box-sizing:border-box;color:var(--primary);}
+        body{
+            margin:0;
+            background:var(--bg);
+            font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial;
+
+            display:flex;
+            flex-direction:column;
+            min-height:100vh;
+        }
+
+        main{
+            flex:1; 
+        }
+        .page-header{
+            display:flex;
+            align-items:center;
+            justify-content:space-between;
+
+            height:70px;
+            padding:0 40px;
+
+            background:var(--accent); 
+            color:#ffffff;
+
+            border-bottom:2px solid rgba(0,0,0,0.06);
+        }
+        .header-left{width:120px}
+        .header-center{flex:1;text-align:center;font-weight:700;color:#ffffff;letter-spacing:1px;font-size:1.3rem}
+        .header-right{width:auto;display:flex;justify-content:flex-end;align-items:center;gap:16px;font-size:1rem}
+        .header-btn{background:#ffffff;color:var(--accent);padding:10px 20px;border-radius:10px;text-decoration:none;font-weight:700;border:2px solid rgba(255,255,255,0.85)}
+        .header-btn:hover{background:#f0f0f0;transform:scale(1.03)}
+        .header-user{color:#ffffff;display:flex;justify-content:flex-end;align-items:center;text-align:center;font-weight:600;font-size:0.95rem;}
+
+        .calendar-main{display:flex;align-items:center;justify-content:center;padding:20px;overflow-x:hidden}
+        .calendar-box{background:var(--card);max-width:1292px;width:100%;padding:46px;border-radius:12px;box-shadow:0 14px 34px rgba(10,20,30,0.08);margin:0 auto;transform:scale(0.95);transform-origin:top center}
+        .calendar-box h1{margin:0 0 6px;text-align:center;color:var(--accent);font-size:2rem}
+        .calendar-box h2{margin:0 0 18px;text-align:center;color:var(--muted);font-weight:600;font-size:1.2rem}
+        .calendar{max-width:100%;margin:10px auto 0;overflow-x:hidden}
+        .calendar-row{display:flex;gap:12px;margin-bottom:12px}
+        .calendar-row.calendar-header{font-weight:700;color:var(--accent);font-size:.95rem}
+        .calendar-row.calendar-header>div{flex:1;text-align:center}
+        .calendar-cell{flex:1;min-height:133px;border-radius:12px;padding:11px;display:flex;flex-direction:column;align-items:flex-start;background:#fff;box-shadow:0 8px 22px rgba(10,20,30,0.06);transition:transform .12s;font-size:1.10rem;border:2px solid var(--muted);cursor:pointer}
+        .calendar-cell.empty{background:transparent;box-shadow:none;border:none;cursor:default}
+        .calendar-cell:hover:not(.empty){transform:translateY(-4px)}
+        .date-num{font-weight:700;color:var(--primary);margin-bottom:8px;font-size:1.6rem}
+        .label{margin-top:auto;color:var(--accent);font-size:1.15rem;font-weight:600}
+        .calendar-cell.available{background:#D4E8D4;border:2px solid #2d5016}
+        .calendar-cell.partial{background:#FFE5B4;border:2px solid #D4A574}
+        .calendar-cell.booked{background:#FFB8B8;border:2px solid #D96B6B}
+        .calendar-cell.closed{background:#C9C9C9;border:2px solid #1b3a0d}
+        .calendar-cell.past{background:#ffffff;border:2px solid rgba(0,0,0,0.12);color:#777;}
+        .month-display{flex:1;text-align:center;font-weight:700;color:var(--primary);border:3px solid var(--accent);padding:12px 20px;border-radius:10px;background:#f0f8e8;min-width:200px}
+        .calendar-nav{display:flex;align-items:center;justify-content:center;gap:12px;margin-bottom:16px}
+        .calendar-nav-pill{background:var(--accent);color:#fff;border:none;border-radius:20px;padding:8px 14px;font-weight:700;cursor:pointer;box-shadow:0 8px 20px rgba(45,80,22,0.12);font-size:0.95rem;min-width:90px;text-align:center}
+        .calendar-nav-pill:hover{background:#1b3a0d;transform:translateY(-2px)}
+
+        .modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,0.55);display:none;align-items:center;justify-content:center;padding:18px;z-index:9999}
+        .modal-overlay.open{display:flex}
+        .modal-box{background:var(--card);padding:32px;border-radius:8px;max-width:600px;width:100%;box-shadow:0 10px 30px rgba(0,0,0,0.2)}
+        .modal-header{font-weight:700;margin-bottom:10px;font-size:1.4rem;color:var(--accent)}
+        .modal-body{color:var(--muted);margin-bottom:12px;font-size:1.1rem}
+        .modal-body ul{margin:12px 0;padding-left:24px}
+        .modal-body li{margin:6px 0}
+        .btn-close{background:var(--accent);color:#fff;padding:10px 16px;border:none;border-radius:6px;cursor:pointer;font-weight:700;margin-top:12px}
+        .btn-close:hover{background:#1b3a0d}
+        .btn-secondary{background:#e8f0e0;color:var(--primary);padding:10px 18px;border-radius:20px;text-decoration:none;font-weight:700;border:2px solid var(--accent);transition:all .2s;cursor:pointer;margin-left:8px}
+        .btn-secondary:hover{background:var(--accent);color:#fff}
+
+        .site-footer { width:100%; box-sizing:border-box; background:var(--card); border-top:2px solid var(--accent); padding:18px 36px; display:flex; gap:20px; align-items:flex-start; justify-content:space-between; position:fixed; left:0; right:0; bottom:0; z-index:1000; }
+        main { padding-bottom:140px; }
+        .site-footer .footer-left img { height:90px; width:auto; display:block; }
+        .site-footer .footer-left { display:flex; align-items:flex-start; gap:12px; }
+        .site-footer .sub-name { font-weight:700; color:var(--primary); font-size:1.2rem; }
+        .site-footer .address { color:var(--muted); font-size:1.05rem; margin-top:6px; }
+        .site-footer .contact { margin-top:6px; font-weight:700; color:var(--primary); font-size:1.05rem; }
+        .site-footer .footer-links { margin-left:auto; }
+        .site-footer .footer-links ul { margin:0; padding-left:0; display:flex; gap:12px; list-style:none; justify-content:flex-end; flex-wrap:nowrap; }
+        .site-footer .footer-links li { margin:0; white-space:nowrap; }
+        .site-footer .footer-links a { color:#fff; text-decoration:none; display:inline-block; padding:14px 28px; background:var(--accent); border-radius:20px; font-weight:700; font-size:1.1rem; transition:all 0.2s; box-shadow:0 4px 12px rgba(45,80,22,0.12); border:none; cursor:pointer; }
+        .site-footer .footer-links a:hover { background:var(--primary); transform:translateY(-2px); box-shadow:0 6px 16px rgba(45,80,22,0.18); }
+        @media(max-width:760px){ 
+            .site-footer{flex-direction:column;align-items:flex-start;padding:12px} main{padding-bottom:180px} 
+        }
+        .header-center { 
+            position: relative; 
+            left: 50px; 
+        }
+    </style>
+</head>
+<body>
+<header class="page-header" role="banner">
+    <div class="header-left"></div>
+    <div class="header-center">MARIGOLD SUBDIVISION COURT BOOKING</div>
+    <div class="header-right">
+        <span class="header-user" id="header-user-display">Welcome</span>
+        <a href="book-date.html" class="header-btn" id="book-link" style="display:none">Book Now</a>
+        <a href="pricing-info.html" class="header-btn" id="pricing-link" style="display:none">Pricing</a>
+        <a href="finance-report.html" class="header-btn" id="finance-link" style="display:none">Finance Report</a>
+        <a href="admin-dashboard.html" class="header-btn" id="admin-link" style="display:none">Admin</a>
+        <a href="login.html" class="header-btn" id="login-link" style="display:none">Login</a>
+        <a href="index.html" onclick="logout(event)" class="header-btn" id="logout-button" style="display:none">Logout</a>
+    </div>
+</header>
+
+<main>
+    <div class="calendar-main">
+        <div class="calendar-box">
+            <h1>BOOKING CALENDAR</h1>
+            <h2 id="subtitle">Available Dates & Booking Status</h2>
+            <div class="calendar-nav">
+                <button class="calendar-nav-pill" onclick="previousMonth()">← Previous</button>
+                <div class="month-display" id="month-display"></div>
+                <button class="calendar-nav-pill" onclick="nextMonth()">Next →</button>
+            </div>
+
+            <div class="calendar" id="calendar-container">
+                <!-- Generated by JavaScript -->
+            </div>
+        </div>
+    </div>
+</main>
+
+<!-- Directions modal -->
+<div class="modal-overlay" id="directionsModal" aria-hidden="true" role="dialog" aria-modal="true" style="display:none;">
+    <div class="modal-box" style="max-width:800px;position:relative;">
+        <button class="btn-close" style="position:absolute;top:12px;right:12px;z-index:10;" onclick="closeDirectionsModal()" aria-label="Close">&times;</button>
+        <div class="modal-header">Directions to the Court</div>
+        <div class="modal-body" style="text-align:center;">
+            <img src="assets/directions.png" alt="Directions to Court" style="max-width:100%;border-radius:8px;" />
+        </div>
+    </div>
+</div>
+
+<!-- Layout modal -->
+<div class="modal-overlay" id="layoutModal" aria-hidden="true" role="dialog" aria-modal="true" style="display:none;">
+    <div class="modal-box" style="max-width:800px;position:relative;">
+        <button class="btn-close" style="position:absolute;top:12px;right:12px;z-index:10;" onclick="closeLayoutModal()" aria-label="Close">&times;</button>
+        <div class="modal-header">Layout of the Court</div>
+        <div class="modal-body" style="text-align:center;">
+            <img src="assets/layout_court.jpg" alt="Court Layout" style="max-width:100%;border-radius:8px;" />
+        </div>
+    </div>
+</div>
+
+<!-- Pictures gallery modal -->
+<div class="modal-overlay" id="picturesModal" aria-hidden="true" role="dialog" style="display:none;z-index:10001;background:rgba(0,0,0,0.75);">
+    <div class="modal-box" style="max-width:95vw;position:relative;padding:12px;background:transparent;" role="document">
+        <button class="btn-close" style="position:absolute;top:12px;right:12px;z-index:10;" onclick="closePicturesModal()" aria-label="Close">&times;</button>
+        <div style="display:flex;align-items:center;justify-content:center;gap:20px;">
+            <button class="calendar-nav-pill" style="background:rgba(255,255,255,0.9);color:var(--accent);font-size:32px;width:60px;height:60px;padding:0;" onclick="prevPicture()" aria-label="Previous">&lsaquo;</button>
+            <img id="picturesModalImg" src="" alt="Court picture" style="max-width:90%;max-height:75vh;border-radius:8px;" />
+            <button class="calendar-nav-pill" style="background:rgba(255,255,255,0.9);color:var(--accent);font-size:32px;width:60px;height:60px;padding:0;" onclick="nextPicture()" aria-label="Next">&rsaquo;</button>
+        </div>
+        <div id="picturesCaption" style="text-align:center;color:#fff;margin-top:12px;font-weight:700;font-size:1.1rem;"></div>
+        <div style="display:flex;justify-content:center;gap:10px;margin-top:16px;flex-wrap:wrap;" id="pictureThumbnails"></div>
+    </div>
+</div>
+
+<!-- Booked / Available times modal -->
+<div class="modal-overlay" id="bookedTimesModal" aria-hidden="true" role="dialog" aria-modal="true" style="display:none;">
+    <div class="modal-box" role="document">
+        <div class="modal-header">Bookings for <span id="modalDate"></span></div>
+        <div class="modal-body" style="text-align:left;">
+            <div style="margin-bottom:18px;">
+                <strong>Booked Slots</strong>
+                <table class="status-table" style="width:100%;margin-top:8px;border-collapse:collapse;">
+                    <thead>
+                        <tr>
+                            <th style="padding:8px;border-bottom:1px solid #ddd;text-align:left;">Time</th>
+                            <th style="padding:8px;border-bottom:1px solid #ddd;text-align:left;">Name</th>
+                            <th style="padding:8px;border-bottom:1px solid #ddd;text-align:left;">Reason</th>
+                            <th style="padding:8px;border-bottom:1px solid #ddd;text-align:left;">Price</th>
+                            <th style="padding:8px;border-bottom:1px solid #ddd;text-align:left;">Status</th>
+                            <th style="padding:8px;border-bottom:1px solid #ddd;text-align:left;">Action</th>
+                        </tr>
+                    </thead>
+                    <tbody id="bookedTimesTableBody"></tbody>
+                </table>
+            </div>
+            <div>
+                <strong>Available Slots</strong>
+                <ul id="availableTimesList" style="margin-top:8px;padding-left:18px;color:#0b6b5a;"></ul>
+            </div>
+        </div>
+        <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:12px;">
+            <button id="modalCloseBtn" class="btn-close">Close</button>
+        </div>
+    </div>
+</div>
+
+<footer class="site-footer">
+    <div class="footer-left">
+        <img src="assets/logo.png" alt="Marigold Logo">
+        <div>
+            <div class="sub-name">Marigold Subdivision</div>
+            <div class="address">Phase 1 Marigold Subdivision Burgos, Rodriguez, Rizal.</div>
+            <div class="contact">Contact: <a href="tel:0962620781" style="color:var(--primary);text-decoration:none;">0962620781</a></div>
+        </div>
+    </div>
+    <div class="footer-links" aria-label="Footer links">
+        <ul>
+            <li><a href="#" onclick="openDirectionsModal(event)">Directions</a></li>
+            <li><a href="#" onclick="openLayoutModal(event)">Layout</a></li>
+            <li><a href="#" onclick="openPicturesModal(event)">Pictures</a></li>
+        </ul>
+    </div>
+</footer>
+
+<script src="app.js"></script>
+<script>
+let currentMonth = new Date().getMonth() + 1;
+let currentYear = new Date().getFullYear();
+let selectedDate = null;
+
+function initDashboard() {
+    console.log('Dashboard init...');
+    
+    if (typeof AuthSystem === 'undefined') {
+        console.error('AuthSystem is not defined. Check your app.js link.');
+        return;
+    }
+
+    AuthSystem.init();
+
+    const isLoggedIn = AuthSystem.isLoggedIn();
+    const user = AuthSystem.getCurrentUser();
+
+    if (isLoggedIn && user) {
+        console.log('Logged in user:', user);
+        document.getElementById('header-user-display').textContent = `Welcome, ${user.username}`;
+        document.getElementById('login-link').style.display = 'none';
+        document.getElementById('logout-button').style.display = 'inline-block';
+        document.getElementById('book-link').style.display = 'inline-block';
+        document.getElementById('pricing-link').style.display = 'inline-block';
+        document.getElementById('subtitle').textContent = 'Available Dates & Booking Status';
+        if (user.role === 'admin' || user.role === 'secretary' || user.role === 'super_admin') {
+            document.getElementById('admin-link').style.display = 'inline-block';
+            document.getElementById('finance-link').style.display = 'inline-block';
+        }
+    } else {
+        console.log('Guest view: not logged in');
+        document.getElementById('header-user-display').textContent = 'Welcome';
+        document.getElementById('login-link').style.display = 'inline-block';
+        document.getElementById('logout-button').style.display = 'none';
+        document.getElementById('book-link').style.display = 'none';
+        document.getElementById('pricing-link').style.display = 'none';
+        document.getElementById('finance-link').style.display = 'none';
+        document.getElementById('admin-link').style.display = 'none';
+    }
+}
+
+function renderCalendar() {
+    if (typeof BookingSystem === 'undefined' || typeof CalendarUtils === 'undefined') {
+        console.error('Core modules missing.');
+        return;
+    }
+
+    const bookings = BookingSystem.getBookings();
+    const daysInMonth = CalendarUtils.getDaysInMonth(currentMonth, currentYear);
+    const firstDay = CalendarUtils.getFirstDayOfMonth(currentMonth, currentYear);
+    const today = new Date();
+    const todayString = today.toISOString().split('T')[0];
+
+    document.getElementById('month-display').textContent = CalendarUtils.getMonthYear(currentMonth, currentYear);
+
+    const calendarContainer = document.getElementById('calendar-container');
+    calendarContainer.innerHTML = '';
+
+    const headerRow = document.createElement('div');
+    headerRow.className = 'calendar-row calendar-header';
+    ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'].forEach(day => {
+        const cell = document.createElement('div');
+        cell.textContent = day;
+        headerRow.appendChild(cell);
+    });
+    calendarContainer.appendChild(headerRow);
+
+    let row = document.createElement('div');
+    row.className = 'calendar-row';
+    for (let i = 0; i < firstDay; i++) {
+        const emptyCell = document.createElement('div');
+        emptyCell.className = 'calendar-cell empty';
+        row.appendChild(emptyCell);
+    }
+
+    for (let day = 1; day <= daysInMonth; day++) {
+        if (row.children.length === 7) {
+            calendarContainer.appendChild(row);
+            row = document.createElement('div');
+            row.className = 'calendar-row';
+        }
+
+        const dateStr = `${currentYear}-${String(currentMonth).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
+        const dateBookings = bookings.filter(b => b.date === dateStr);
+        const isSunday = new Date(`${dateStr}T00:00:00`).getDay() === 0;
+        const isPast = dateStr < todayString;
+        const bookedMinutes = dateBookings.reduce((sum, b) => {
+            const s = BookingSystem.timeToMinutes(b.startTime);
+            const e = BookingSystem.timeToMinutes(b.endTime);
+            return sum + Math.max(0, e - s);
+        }, 0);
+        const dayCapacity = isSunday ? 0 : ((new Date(`${dateStr}T00:00:00`).getDay() === 6) ? (22 - 5) * 60 : (22 - 8) * 60);
+        const status = isPast ? 'past' : (isSunday ? 'closed' : (bookedMinutes >= dayCapacity ? 'booked' : (bookedMinutes > 0 ? 'partial' : 'available')));
+
+        const cell = document.createElement('div');
+        cell.className = `calendar-cell ${status}`;
+        if (!isPast && !isSunday) {
+            cell.style.cursor = 'pointer';
+            cell.addEventListener('click', () => showBookedTimes(dateStr));
+        }
+
+        const dateNum = document.createElement('div');
+        dateNum.className = 'date-num';
+        dateNum.textContent = day;
+        cell.appendChild(dateNum);
+
+        const label = document.createElement('div');
+        label.className = 'label';
+        if (status === 'past') label.textContent = 'Past';
+        else if (status === 'closed') label.textContent = 'Closed';
+        else if (status === 'booked') label.textContent = 'Booked';
+        else if (status === 'partial') label.textContent = 'Partially Booked';
+        else label.textContent = 'Available';
+        cell.appendChild(label);
+
+        row.appendChild(cell);
+    }
+
+    if (row.children.length > 0) {
+        while (row.children.length < 7) {
+            const emptyCell = document.createElement('div');
+            emptyCell.className = 'calendar-cell empty';
+            row.appendChild(emptyCell);
+        }
+        calendarContainer.appendChild(row);
+    }
+}
+
+function previousMonth() {
+    currentMonth--;
+    if (currentMonth < 1) {
+        currentMonth = 12;
+        currentYear--;
+    }
+    renderCalendar();
+}
+
+function nextMonth() {
+    currentMonth++;
+    if (currentMonth > 12) {
+        currentMonth = 1;
+        currentYear++;
+    }
+    renderCalendar();
+}
+
+let currentModalDate = '';
+
+function showBookedTimes(dateStr) {
+    currentModalDate = dateStr;
+    const bookings = BookingSystem.getBookings(dateStr);
+    const modal = document.getElementById('bookedTimesModal');
+    const dateEl = document.getElementById('modalDate');
+    const bookedTableBody = document.getElementById('bookedTimesTableBody');
+    const availList = document.getElementById('availableTimesList');
+    dateEl.textContent = dateStr;
+    bookedTableBody.innerHTML = '';
+    availList.innerHTML = '';
+
+    const toMinutes = t => { const [h, m] = (t || '00:00').split(':').map(Number); return h * 60 + m; };
+    const fmt = m => `${String(Math.floor(m / 60)).padStart(2, '0')}:00`;
+    const dt = new Date(`${dateStr}T00:00:00`);
+    const dow = dt.getDay();
+    const startHour = dow === 6 ? 5 : 8;
+    const endHour = 22;
+    const slots = [];
+    for (let h = startHour; h < endHour; h++) {
+        const s = h * 60;
+        const e = (h + 1) * 60;
+        const booked = bookings.some(b => !(e <= toMinutes(b.startTime) || s >= toMinutes(b.endTime)));
+        slots.push({ s, e, booked });
+    }
+    const compress = (wanted) => {
+        const ranges = [];
+        let cur = null;
+        slots.forEach(slot => {
+            if (slot.booked === wanted) {
+                if (!cur) cur = { s: slot.s, e: slot.e };
+                else cur.e = slot.e;
+            } else if (cur) {
+                ranges.push(cur); cur = null;
+            }
+        });
+        if (cur) ranges.push(cur);
+        return ranges;
+    };
+    const availRanges = compress(false);
+
+    if (bookings.length === 0) {
+        const row = document.createElement('tr');
+        row.innerHTML = '<td colspan="6" style="padding:10px;color:#666;text-align:center">No booked slots</td>';
+        bookedTableBody.appendChild(row);
+    } else {
+        bookings.sort((a, b) => a.startTime.localeCompare(b.startTime)).forEach(b => {
+            const row = document.createElement('tr');
+            const action = AuthSystem.canManageBookings() ? `
+            <select onchange="updatePaymentStatus(${b.id}, this.value)">
+                <option value="paid" ${b.isPaid ? 'selected' : ''}>Paid</option>
+                <option value="pending" ${!b.isPaid ? 'selected' : ''}>Pending</option>
+            </select>
+            ` : '-';
+            const statusLabel = b.isPaid ? 'Paid' : 'Pending';
+            row.innerHTML = `
+                <td style="padding:8px;border-bottom:1px solid #ddd;">${b.startTime} - ${b.endTime}</td>
+                <td style="padding:8px;border-bottom:1px solid #ddd;">${b.name}</td>
+                <td style="padding:8px;border-bottom:1px solid #ddd;">${b.reason}</td>
+                <td style="padding:8px;border-bottom:1px solid #ddd;">₱${b.totalPrice.toFixed(2)}</td>
+                <td style="padding:8px;border-bottom:1px solid #ddd;">${statusLabel}</td>
+                <td style="padding:8px;border-bottom:1px solid #ddd;">${action}</td>
+            `;
+            bookedTableBody.appendChild(row);
+        });
+    }
+
+    if (availRanges.length === 0) {
+        const li = document.createElement('li'); li.textContent = 'No available slots'; li.style.color='#666'; availList.appendChild(li);
+    } else {
+        availRanges.forEach(r => { const li = document.createElement('li'); li.textContent = `${fmt(r.s)} - ${fmt(r.e)}`; availList.appendChild(li); });
+    }
+
+    modal.style.display = 'flex';
+    modal.setAttribute('aria-hidden','false');
+}
+
+function closeBookedTimesModal() {
+    const modal = document.getElementById('bookedTimesModal');
+    if (modal) {
+        modal.style.display = 'none';
+        modal.setAttribute('aria-hidden', 'true');
+    }
+}
+
+function toggleBookingPayment(id) {
+    const bookings = BookingSystem.getBookings();
+    const booking = bookings.find(b => b.id === id);
+    if (!booking) return;
+    BookingSystem.updatePaidStatus(id, !booking.isPaid);
+    showBookedTimes(currentModalDate);
+}
+
+function updatePaymentStatus(id, value) {
+    const isPaid = value === 'paid';
+    BookingSystem.updatePaidStatus(id, isPaid);
+    showBookedTimes(currentModalDate);
+}
+
+function openDirectionsModal(e) {
+    if (e) e.preventDefault();
+    const modal = document.getElementById('directionsModal');
+    modal.style.display = 'flex';
+    modal.setAttribute('aria-hidden', 'false');
+}
+
+function closeDirectionsModal() {
+    const modal = document.getElementById('directionsModal');
+    modal.style.display = 'none';
+    modal.setAttribute('aria-hidden', 'true');
+}
+
+function openLayoutModal(e) {
+    if (e) e.preventDefault();
+    const modal = document.getElementById('layoutModal');
+    modal.style.display = 'flex';
+    modal.setAttribute('aria-hidden', 'false');
+}
+
+function closeLayoutModal() {
+    const modal = document.getElementById('layoutModal');
+    modal.style.display = 'none';
+    modal.setAttribute('aria-hidden', 'true');
+}
+
+const galleryImages = [
+    { src: 'assets/court1.jpg', caption: 'Court overview' },
+    { src: 'assets/court2.jpg', caption: 'Court side view' },
+    { src: 'assets/court_center.jpg', caption: 'Center court view' },
+    { src: 'assets/court_otherside.jpg', caption: 'Opposite side view' },
+    { src: 'assets/court_clubhouse_side.jpg', caption: 'Clubhouse and court surroundings' },
+    { src: 'assets/clubhouse.jpg', caption: 'Clubhouse area' },
+    { src: 'assets/bathroom.jpg', caption: 'Restroom facilities' }
+];
+let currentPictureIndex = 0;
+
+function openPicturesModal(e) {
+    if (e) e.preventDefault();
+    showPicture(0);
+    const modal = document.getElementById('picturesModal');
+    modal.style.display = 'flex';
+    modal.setAttribute('aria-hidden', 'false');
+}
+
+function closePicturesModal() {
+    const modal = document.getElementById('picturesModal');
+    modal.style.display = 'none';
+    modal.setAttribute('aria-hidden', 'true');
+}
+
+function showPicture(index) {
+    currentPictureIndex = (index + galleryImages.length) % galleryImages.length;
+    const image = galleryImages[currentPictureIndex];
+    const imgEl = document.getElementById('picturesModalImg');
+    const captionEl = document.getElementById('picturesCaption');
+    const thumbnails = document.getElementById('pictureThumbnails');
+
+    if (imgEl && captionEl) {
+        imgEl.src = image.src;
+        imgEl.alt = image.caption;
+        captionEl.textContent = image.caption;
+    }
+
+    if (thumbnails) {
+        thumbnails.innerHTML = '';
+        galleryImages.forEach((item, idx) => {
+            const thumbBtn = document.createElement('button');
+            thumbBtn.type = 'button';
+            thumbBtn.textContent = idx + 1;
+            thumbBtn.style.padding = '8px 12px';
+            thumbBtn.style.border = '2px solid #fff';
+            thumbBtn.style.borderRadius = '8px';
+            thumbBtn.style.background = idx === currentPictureIndex ? 'var(--accent)' : 'rgba(255,255,255,0.9)';
+            thumbBtn.style.color = idx === currentPictureIndex ? '#fff' : 'var(--accent)';
+            thumbBtn.style.cursor = 'pointer';
+            thumbBtn.addEventListener('click', () => showPicture(idx));
+            thumbnails.appendChild(thumbBtn);
+        });
+    }
+}
+
+function prevPicture() {
+    showPicture(currentPictureIndex - 1);
+}
+
+function nextPicture() {
+    showPicture(currentPictureIndex + 1);
+}
+
+function logout(e) {
+    e.preventDefault();
+    AuthSystem.logout();
+    window.location.href = 'index.html';
+}
+
+// Global initialization
+document.addEventListener('DOMContentLoaded', () => {
+    initDashboard();
+    renderCalendar();
+
+    const modal = document.getElementById('bookedTimesModal');
+    const closeBtn = document.getElementById('modalCloseBtn');
+    
+    if (modal) {
+        closeBtn && closeBtn.addEventListener('click', closeBookedTimesModal);
+        modal.addEventListener('click', function(e) { 
+            if (e.target === modal) closeBookedTimesModal(); 
+        });
+    }
+});
+</script>
+</body>
+</html>
+
+```

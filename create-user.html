@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Create User - Marigold</title>
+    <style>
+        :root {
+            --primary: #1b3a0d;
+            --accent: #2d5016;
+            --bg: #cfd6d9;
+            --card: #ffffff;
+            --muted: #3d6b1f;
+        }
+        * { box-sizing: border-box; }
+        body { 
+            margin: 0; 
+            background: var(--bg); 
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial;
+            color: var(--primary);
+        }
+        
+        .page-header { display: flex; align-items: center; justify-content: space-between; padding: 16px 40px; background: var(--accent); color: #fff; border-bottom: 2px solid rgba(0,0,0,0.06); }
+        .header-center { flex: 1; text-align: center; font-weight: 700; color: #fff; letter-spacing: 1px; font-size: 1.3rem; }
+        .header-right { display: flex; gap: 16px; align-items: center; color: #ffffff; font-weight: 600; }
+        .header-btn { background: #fff; color: var(--accent); padding: 8px 14px; border-radius: 8px; text-decoration: none; font-weight: 700; border: 2px solid rgba(255,255,255,0.85); }
+        .header-btn:hover { background: #f0f0f0; }
+
+        main { padding: 24px; max-width: 900px; margin: 28px auto; padding-bottom: 140px; }
+        .form-container { background: var(--card); padding: 46px; border-radius: 12px; box-shadow: 0 14px 34px rgba(10,20,30,0.08); transform: scale(0.95); transform-origin: top center; }
+        h1 { text-align: center; color: var(--accent); font-size: 2rem; margin: 0 0 18px; font-weight: 800; }
+        
+        .form-group { margin-bottom: 16px; }
+        label { display: block; font-weight: 700; color: var(--muted); margin-bottom: 6px; font-size: 0.95rem; }
+        input[type="text"], input[type="email"], input[type="password"], select { width: 100%; padding: 10px 12px; border: 2px solid #eee; border-radius: 6px; font-size: 0.95rem; font-family: inherit; color: var(--primary); background: #fff; }
+        input:focus, select:focus { outline: none; border-color: var(--accent); }
+        
+        .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+        .error { color: #c33; margin-bottom: 16px; padding: 12px; background: #fee; border-radius: 6px; border-left: 4px solid #c33; font-weight: 600; }
+        .success { color: #390; margin-bottom: 16px; padding: 12px; background: #efe; border-radius: 6px; border-left: 4px solid #390; font-weight: 600; }
+        
+        .form-actions { display: flex; align-items: center; gap: 12px; margin-top: 18px; }
+        .btn-submit { flex: 1; padding: 12px 16px; background: var(--accent); color: #fff; border: none; border-radius: 6px; font-weight: 700; cursor: pointer; font-size: 1rem; transition: background 0.2s; }
+        .btn-submit:hover { background: var(--primary); }
+        .btn-cancel { padding: 12px 20px; background: #e8e8e8; color: var(--primary); border: none; border-radius: 6px; font-weight: 700; cursor: pointer; text-decoration: none; display: inline-block; text-align: center; font-size: 1rem; }
+        .btn-cancel:hover { background: #d0d0d0; }
+
+        .users-table { width: 100%; border-collapse: collapse; margin-top: 24px; font-size: 1.05rem; }
+        .users-table th { background: #f0f8e8; color: var(--accent); font-weight: 700; padding: 12px 14px; border-bottom: 2px solid var(--accent); text-align: left; }
+        .users-table td { padding: 12px 14px; border-bottom: 1px solid #eee; text-align: left; }
+        .users-table tr:hover { background: #fdfdfd; }
+
+        .site-footer { width: 100%; box-sizing: border-box; background: var(--card); border-top: 2px solid var(--accent); padding: 18px 36px; display: flex; justify-content: space-between; align-items: center; position: fixed; left: 0; right: 0; bottom: 0; z-index: 1000; }
+        .site-footer .footer-left { display: flex; align-items: center; gap: 12px; }
+        .site-footer .footer-left img { height: 70px; width: auto; display: block; }
+        .site-footer .sub-name { font-weight: 700; color: var(--primary); font-size: 1.2rem; }
+        .site-footer .contact { margin-top: 4px; font-weight: 700; color: var(--primary); font-size: 1.05rem; }
+        
+        @media(max-width:900px){
+            .form-row { grid-template-columns: 1fr; }
+            .form-actions { flex-direction: column; }
+            .btn-submit, .btn-cancel { width: 100%; }
+            .site-footer { flex-direction: column; align-items: flex-start; padding: 12px; }
+            main { padding-bottom: 180px; }
+        }
+        .create-user {
+            position: relative;
+            left: 130px;
+        }
+    </style>
+</head>
+<body>
+<header class="page-header">
+    <div></div>
+    <div class="header-center create-user">CREATE USER ACCOUNT</div>
+    <div class="header-right">
+        <a href="admin-dashboard.html" class="header-btn">Dashboard</a>
+        <a href="index.html" onclick="logout(event)" class="header-btn">Logout</a>
+    </div>
+</header>
+
+<main>
+    <div class="form-container">
+        <h1>Create New User Account</h1>
+
+        <div id="error-message"></div>
+        <div id="success-message"></div>
+
+        <form id="create-user-form">
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="username">Username *</label>
+                    <input type="text" id="username" name="username" required>
+                </div>
+                <div class="form-group">
+                    <label for="email">Email *</label>
+                    <input type="email" id="email" name="email" required>
+                </div>
+            </div>
+
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="password">Password *</label>
+                    <input type="password" id="password" name="password" required>
+                </div>
+                <div class="form-group">
+                    <label for="confirm-password">Confirm Password *</label>
+                    <input type="password" id="confirm-password" name="confirm-password" required>
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label for="role">User Role *</label>
+                <select id="role" name="role" required>
+                    <option value="">-- Select Role --</option>
+                    <option value="secretary">Secretary (Can manage bookings)</option>
+                    <option value="admin">Admin (Full access)</option>
+                </select>
+            </div>
+
+            <div class="form-actions">
+                <button type="submit" class="btn-submit">Create Account</button>
+                <a href="admin-dashboard.html" class="btn-cancel">Cancel</a>
+            </div>
+        </form>
+
+        <h2 style="margin-top:36px;color:var(--accent);font-weight:800;font-size:1.5rem;">Current Users</h2>
+        <table class="users-table">
+            <thead>
+                <tr>
+                    <th>Username</th>
+                    <th>Email</th>
+                    <th>Role</th>
+                </tr>
+            </thead>
+            <tbody id="users-tbody">
+                <!-- Populated by JavaScript -->
+            </tbody>
+        </table>
+    </div>
+</main>
+
+<footer class="site-footer">
+    <div class="footer-left">
+        <img src="assets/logo.png" alt="Marigold Logo">
+        <div>
+            <div class="sub-name">MARIGOLD SUBDIVISION</div>
+            <div class="contact">Contact: <a href="tel:0962620781" style="color:var(--primary);text-decoration:none;">0962620781</a></div>
+        </div>
+    </div>
+</footer>
+
+<script src="app.js"></script>
+<script>
+function initCreateUserPage() {
+    if (typeof AuthSystem === 'undefined') {
+        console.error('AuthSystem context not compiled.');
+        return;
+    }
+
+    AuthSystem.init();
+    if (!AuthSystem.isLoggedIn()) {
+        window.location.href = 'index.html';
+        return;
+    }
+    
+    const role = AuthSystem.getRole();
+    const resolvedAdminRole = typeof ROLES !== 'undefined' ? ROLES.ADMIN : 'admin';
+    const resolvedSuperRole = typeof ROLES !== 'undefined' ? ROLES.SUPER_ADMIN : 'super_admin';
+
+    if (role !== resolvedAdminRole && role !== resolvedSuperRole) {
+        window.location.href = 'index.html';
+        return;
+    }
+    
+    renderUsersList();
+}
+
+function renderUsersList() {
+    const usersKey = typeof STORAGE_KEYS !== 'undefined' ? STORAGE_KEYS.USERS : 'marigold_users';
+    const users = JSON.parse(localStorage.getItem(usersKey) || '[]');
+    const tbody = document.getElementById('users-tbody');
+    tbody.innerHTML = '';
+
+    if (users.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="3" style="text-align:center;color:#999;padding:24px;">No custom accounts listed.</td></tr>';
+        return;
+    }
+
+    users.forEach(user => {
+        const tr = document.createElement('tr');
+        tr.innerHTML = `
+            <td><strong>${user.username}</strong></td>
+            <td>${user.email}</td>
+            <td><span style="background:#f0f8e8;color:var(--accent);padding:6px 12px;border-radius:20px;font-weight:700;font-size:0.9rem;border:1px solid #d4e8d4;text-transform:capitalize;">${user.role}</span></td>
+        `;
+        tbody.appendChild(tr);
+    });
+}
+
+document.getElementById('create-user-form').addEventListener('submit', function(e) {
+    e.preventDefault();
+
+    const username = document.getElementById('username').value.trim();
+    const email = document.getElementById('email').value.trim();
+    const password = document.getElementById('password').value;
+    const confirmPassword = document.getElementById('confirm-password').value;
+    const role = document.getElementById('role').value;
+
+    const errorDiv = document.getElementById('error-message');
+    const successDiv = document.getElementById('success-message');
+    errorDiv.innerHTML = '';
+    successDiv.innerHTML = '';
+
+    if (!username || !email || !password || !role) {
+        errorDiv.innerHTML = '<div class="error">Please fill in all required fields.</div>';
+        return;
+    }
+
+    if (password !== confirmPassword) {
+        errorDiv.innerHTML = '<div class="error">Passwords do not match.</div>';
+        return;
+    }
+
+    if (password.length < 6) {
+        errorDiv.innerHTML = '<div class="error">Password must be at least 6 characters long.</div>';
+        return;
+    }
+
+    if (typeof AuthSystem === 'undefined') {
+        errorDiv.innerHTML = '<div class="error">Authorization system layer not found.</div>';
+        return;
+    }
+
+    const result = AuthSystem.createUser(username, password, email, role);
+
+    if (result && result.success) {
+        successDiv.innerHTML = `<div class="success">User "${username}" created successfully!</div>`;
+        document.getElementById('create-user-form').reset();
+        renderUsersList();
+        setTimeout(() => {
+            successDiv.innerHTML = '';
+        }, 3000);
+    } else {
+        errorDiv.innerHTML = `<div class="error">${result && result.error ? result.error : 'Account creation validation error.'}</div>`;
+    }
+});
+
+function logout(e) {
+    e.preventDefault();
+    if (typeof AuthSystem !== 'undefined') {
+        AuthSystem.logout();
+    }
+    window.location.href = 'index.html';
+}
+
+document.addEventListener('DOMContentLoaded', initCreateUserPage);
+</script>
+</body>
+</html>

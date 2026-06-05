@@ -1,0 +1,369 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pricing Info - Marigold Subdivision Court Booking</title>
+    <style>
+        :root {
+            --primary: #1b3a0d;
+            --accent: #2d5016;
+            --bg: #cfd6d9;
+            --card: #ffffff;
+            --muted: #3d6b1f;
+        }
+        * { box-sizing: border-box; }
+        
+        body {
+            margin: 0;
+            background: var(--bg);
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial;
+            display: flex;
+            flex-direction: column;
+            min-height: 100vh;
+            color: var(--primary);
+        }
+
+        main {
+            flex: 1;
+            padding: 24px;
+        }
+
+        .page-header { 
+            display: flex; 
+            align-items: center; 
+            justify-content: space-between; 
+            padding: 16px 40px; 
+            background: var(--accent); 
+            color: #ffffff; 
+            border-bottom: 2px solid rgba(0,0,0,0.06); 
+        }
+        .header-center { 
+            flex: 1; 
+            text-align: center; 
+            font-weight: 700; 
+            color: #ffffff; 
+            letter-spacing: 1px; 
+            font-size: 1.3rem; 
+        }
+        .header-right { 
+            width: auto; 
+            display: flex; 
+            justify-content: flex-end; 
+            align-items: center; 
+            gap: 16px; 
+        }
+        .header-btn { 
+            background: #ffffff; 
+            color: var(--accent); 
+            padding: 10px 20px; 
+            border-radius: 10px; 
+            text-decoration: none; 
+            font-weight: 700; 
+            border: 2px solid rgba(255,255,255,0.85); 
+            transition: all 0.2s ease;
+        }
+        .header-btn:hover { 
+            background: #f0f0f0; 
+            transform: scale(1.03); 
+        }
+
+        .pricing-wrap { 
+            max-width: 1100px; 
+            margin: 0 auto; 
+            display: flex; 
+            gap: 24px; 
+            align-items: flex-start; 
+            justify-content: center; 
+        }
+        .pricing-card { 
+            width: 100%; 
+            display: flex; 
+            gap: 32px; 
+            background: var(--card); 
+            border-radius: 12px; 
+            padding: 40px; 
+            box-shadow: 0 14px 34px rgba(10,20,30,0.08); 
+            border: 2px solid rgba(0,0,0,0.04); 
+            align-items: flex-start;
+        }
+        .pricing-container { 
+            flex: 1; 
+        }
+        .receipt-side { 
+            flex: 0 0 360px; 
+            position: sticky;
+            top: 24px;
+        }
+        
+        h1 { color: var(--accent); margin: 0 0 18px; font-size: 2rem; font-weight: 800; }
+        h2 { color: var(--muted); margin-top: 24px; margin-bottom: 12px; font-size: 1.3rem; font-weight: 700; border-bottom: 2px solid #f0f8e8; padding-bottom: 4px; }
+        ul { margin: 0 0 18px 24px; padding: 0; }
+        li { margin: 8px 0; line-height: 1.4; }
+        
+        .back-btn { 
+            display: inline-block; 
+            margin-top: 24px; 
+            padding: 12px 24px; 
+            background: var(--accent); 
+            color: #fff; 
+            border-radius: 8px; 
+            font-size: 1rem; 
+            font-weight: 700; 
+            text-decoration: none; 
+            transition: background 0.15s; 
+            border: none; 
+            cursor: pointer; 
+        }
+        .back-btn:hover { background: var(--primary); }
+        
+        .receipt { 
+            background: #f7fbf6; 
+            border: 2px dashed rgba(45,80,22,0.2); 
+            padding: 24px; 
+            border-radius: 8px; 
+        }
+        .receipt .line { 
+            display: flex; 
+            justify-content: space-between; 
+            gap: 12px; 
+            padding: 8px 0; 
+            border-bottom: 1px dashed rgba(0,0,0,0.05);
+            font-size: 0.95rem;
+        }
+        .receipt .line:last-of-type { border-bottom: none; }
+        .receipt .line strong { color: var(--accent); }
+        .receipt-header { 
+            background: var(--accent); 
+            color: #fff; 
+            padding: 12px; 
+            border-radius: 6px; 
+            margin-bottom: 16px; 
+            font-weight: 700; 
+            text-align: center;
+            letter-spacing: 0.5px;
+        }
+        
+        .price-table { width: 100%; border-collapse: collapse; margin: 16px 0; }
+        .price-table th { background: #f0f8e8; color: var(--accent); border-bottom: 2px solid var(--accent); padding: 12px; font-weight: 700; text-align: left; }
+        .price-table td { padding: 12px; border-bottom: 1px solid #eee; color: var(--primary); }
+        .price-table tr:nth-child(even) { background: #fbfdfa; }
+
+        .site-footer { 
+            width: 100%; 
+            box-sizing: border-box; 
+            background: var(--card); 
+            border-top: 2px solid var(--accent); 
+            padding: 24px 40px; 
+            display: flex; 
+            gap: 20px; 
+            align-items: center; 
+            justify-content: space-between; 
+            margin-top: 40px;
+        }
+        .site-footer .footer-left { display: flex; gap: 12px; align-items: center; }
+        .site-footer .footer-left img { height: 70px; width: auto; display: block; }
+        .site-footer .sub-name { font-weight: 700; color: var(--primary); font-size: 1.1rem; }
+        .site-footer .address { color: var(--muted); font-size: 0.95rem; }
+        .site-footer .contact { font-weight: 700; color: var(--primary); }
+
+        @media(max-width:900px){ 
+            .pricing-card { flex-direction: column; padding: 24px; gap: 24px; } 
+            .receipt-side { width: 100%; flex: none; position: static; } 
+        }
+        @media(max-width:760px){ 
+            .site-footer { flex-direction: column; align-items: flex-start; padding: 18px 24px; } 
+        }
+        .pricing-info {
+            position: relative;
+            left: 150px;
+        }
+    </style>
+</head>
+<body>
+    <header class="page-header" role="banner">
+        <div></div>
+        <div class="header-center pricing-info">MARIGOLD SUBDIVISION COURT BOOKING</div>
+        <div class="header-right">
+            <a href="index.html" class="header-btn">← Calendar</a>
+            <a href="index.html" onclick="logout(event)" class="header-btn">Logout</a>
+        </div>
+    </header>
+
+    <main>
+        <div class="pricing-wrap">
+            <div class="pricing-card">
+                <div class="pricing-container">
+                    <h1>Court Booking Rates</h1>
+
+                    <h2>Hourly Rates</h2>
+                    <table class="price-table">
+                        <thead>
+                            <tr>
+                                <th>Category</th>
+                                <th>Rate</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td><strong>Non-Homeowners</strong></td>
+                                <td><strong>₱400/hour</strong></td>
+                            </tr>
+                            <tr>
+                                <td><strong>Marigold Homeowners</strong></td>
+                                <td><strong>₱200/hour</strong></td>
+                            </tr>
+                            <tr>
+                                <td>Electricity Add-on (Night Lights)</td>
+                                <td>₱150/booking</td>
+                            </tr>
+                        </tbody>
+                    </table>
+
+                    <h2>Booking Details</h2>
+                    <ul>
+                        <li>Bookings must be in whole hour increments.</li>
+                        <li>Minimum booking duration: 1 hour.</li>
+                        <li>Maximum booking duration: 8 hours.</li>
+                        <li>Court Operational hours: 6:00 AM - 8:00 PM.</li>
+                        <li>Payment must be settled upon confirmation.</li>
+                    </ul>
+
+                    <h2>Additional Services</h2>
+                    <ul>
+                        <li><strong>Electricity:</strong> ₱150 flat per booking session (if scheduled for dark slots).</li>
+                        <li><strong>Setup & Cleanup:</strong> Handled by facility management (Included).</li>
+                        <li><strong>Equipment Rental:</strong> Kindly approach the primary subdivision administrative office.</li>
+                    </ul>
+
+                    <h2>Frequently Asked Questions</h2>
+                    <ul>
+                        <li><strong>Can I reschedule?</strong> Yes, provided changes are logged with 24 hours structural notice.</li>
+                        <li><strong>Is there a cancellation fee?</strong> 50% refund applied if cancelled 24+ hours before the time window.</li>
+                        <li><strong>Do you offer discounts for group events?</strong> Contact the office for customized league rates.</li>
+                    </ul>
+
+                    <a href="book-date.html" class="back-btn">← Back to Booking</a>
+                </div>
+
+                <div class="receipt-side">
+                    <div class="receipt">
+                        <div class="receipt-header">Booking Receipt Preview</div>
+                        
+                        <div class="line">
+                            <strong>Date:</strong>
+                            <span id="receipt-date">-</span>
+                        </div>
+                        <div class="line">
+                            <strong>Time Slot:</strong>
+                            <span id="receipt-time">-</span>
+                        </div>
+                        <div class="line">
+                            <strong>Booker Name:</strong>
+                            <span id="receipt-name">-</span>
+                        </div>
+                        <div class="line">
+                            <strong>Reason:</strong>
+                            <span id="receipt-reason">-</span>
+                        </div>
+                        <div style="padding-top:8px; margin-top:8px;">
+                            <div class="line">
+                                <strong>Rate:</strong>
+                                <span id="receipt-rate">-</span>
+                            </div>
+                            <div class="line">
+                                <strong>Duration:</strong>
+                                <span id="receipt-duration">-</span>
+                            </div>
+                            <div class="line">
+                                <strong>Subtotal:</strong>
+                                <span id="receipt-subtotal">-</span>
+                            </div>
+                            <div class="line" id="receipt-electricity-line" style="display:none">
+                                <strong>Electricity:</strong>
+                                <span id="receipt-electricity">₱150.00</span>
+                            </div>
+                            <div class="line" style="border-top:2px dashed var(--accent); padding-top:12px; margin-top:8px; font-weight:700; font-size:1.15rem; color:var(--accent);">
+                                <strong>TOTAL:</strong>
+                                <span id="receipt-total">-</span>
+                            </div>
+                        </div>
+
+                        <div class="line" style="margin-top:12px; justify-content:center;">
+                            <em id="receipt-status" style="font-weight:600; color:var(--muted);"></em>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <footer class="site-footer">
+        <div class="footer-left">
+            <img src="assets/logo.png" alt="Marigold Logo">
+            <div>
+                <div class="sub-name">MARIGOLD SUBDIVISION</div>
+                <div class="address">Phase 1 Marigold Subdivision Burgos, Rodriguez, Rizal.</div>
+            </div>
+        </div>
+        <div class="contact">Contact: <a href="tel:0962620781" style="color:var(--primary); text-decoration:none;">0962620781</a></div>
+    </footer>
+
+    <script src="app.js"></script>
+    <script>
+        function initPricingPage() {
+            if (typeof AuthSystem !== 'undefined') {
+                AuthSystem.init();
+                if (!AuthSystem.isLoggedIn()) {
+                    window.location.href = 'index.html';
+                    return;
+                }
+            }
+
+            const lastBooking = JSON.parse(sessionStorage.getItem('lastBooking') || '{}');
+            
+            if (lastBooking && Object.keys(lastBooking).length > 0) {
+                document.getElementById('receipt-date').textContent = lastBooking.date || '-';
+                document.getElementById('receipt-time').textContent = `${lastBooking.startTime || '-'} to ${lastBooking.endTime || '-'}`;
+                document.getElementById('receipt-name').textContent = lastBooking.name || '-';
+                document.getElementById('receipt-reason').textContent = lastBooking.reason || '-';
+                
+                const startHour = parseInt((lastBooking.startTime || '00:00').split(':')[0]) || 0;
+                const endHour = parseInt((lastBooking.endTime || '00:00').split(':')[0]) || 0;
+                const hours = Math.max(0, endHour - startHour);
+                
+                const isHomeowner = !!lastBooking.isHomeowner;
+                const rate = isHomeowner ? 200 : 400;
+                const subtotal = hours * rate;
+                const electricityFee = lastBooking.electricity ? 150 : 0;
+                const total = subtotal + electricityFee;
+                
+                document.getElementById('receipt-rate').textContent = `₱${rate}/hour ${isHomeowner ? '(Homeowner)' : '(Guest)'}`;
+                document.getElementById('receipt-duration').textContent = `${hours} hour${hours !== 1 ? 's' : ''}`;
+                document.getElementById('receipt-subtotal').textContent = `₱${subtotal.toFixed(2)}`;
+                
+                if (lastBooking.electricity) {
+                    document.getElementById('receipt-electricity-line').style.display = 'flex';
+                }
+                
+                document.getElementById('receipt-total').textContent = `₱${total.toFixed(2)}`;
+                document.getElementById('receipt-status').textContent = '✓ Booking process confirmed!';
+                
+                sessionStorage.removeItem('lastBooking');
+            } else {
+                document.getElementById('receipt-status').textContent = '• Showing live interactive template';
+            }
+        }
+
+        function logout(e) {
+            e.preventDefault();
+            if (typeof AuthSystem !== 'undefined') {
+                AuthSystem.logout();
+            }
+            window.location.href = 'index.html';
+        }
+
+        document.addEventListener('DOMContentLoaded', initPricingPage);
+    </script>
+</body>
+</html>
